@@ -1,0 +1,23 @@
+\chapter{Introduction}
+
+This report presents the implementation and results of two numerical exercises in signal analysis:
+
+\begin{enumerate}
+    \item \textbf{Detector Observation}: Numerical convolution of a Gaussian signal with an exponential impulse response, demonstrating fundamental signal processing techniques~\cite{oppenheim1999discrete}
+    \item \textbf{Diffraction by a Grating}: Calculation of diffraction patterns using the Discrete Fourier Transform (DFT) and Quantum Fourier Transform (QFT), applying both classical~\cite{goodman2005introduction,hecht2017optics} and quantum computing approaches~\cite{nielsen2010quantum,shor1997polynomial}
+\end{enumerate}
+
+Both exercises demonstrate the application of numerical methods to solve real-world signal processing and optics problems. The implementations utilize Python scientific computing libraries including NumPy~\cite{numpy}, SciPy~\cite{scipy}, Matplotlib~\cite{matplotlib}, and Qiskit~\cite{qiskit,qiskit-aer} for quantum circuit simulation.
+
+\section{Objectives}
+
+The main objectives of this project are:
+
+\begin{itemize}
+    \item Implement accurate numerical convolution using FFT-based methods~\cite{cooley1965algorithm}
+    \item Validate energy conservation and causality in signal processing
+    \item Calculate diffraction patterns using Fraunhofer approximation~\cite{born1999principles}
+    \item Compare classical FFT with quantum QFT implementations
+    \item Analyze computational complexity and accuracy trade-offs
+\end{itemize}
+

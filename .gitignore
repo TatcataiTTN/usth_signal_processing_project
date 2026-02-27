@@ -1,0 +1,81 @@
+# Ignore other people's code
+Other Codes/
+
+# Ignore documentation folder
+docs/
+
+# Ignore reference USTH report
+References USTH Report/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# LaTeX auxiliary files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.lof
+*.lot
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Thumbnails
+._*
+
+# Files that might appear in the root of a volume
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# Directories potentially created on remote AFP share
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# VS Code
+.vscode/
+
+# PyCharm
+.idea/
+
+# Temporary test files
+TEST_*.py
+*_TEST.py
+auto_fix.py
+
+# Temporary images
+*.png
+!report/figures/*.png
+!report/figures/notebook/*.png
+
+# Markdown documentation (keep only essential ones)
+CUSTOM_FUNCTIONS_ANALYSIS.md
+NOTEBOOK_STRUCTURE.md
+PROJECT_STRUCTURE.md
+REFERENCE_LINKS.md
+REPORT_COMPLETE_SUMMARY.md
+FINAL_REPORT_COMPLETE.md
+FINAL_SUBMISSION_READY.md
+

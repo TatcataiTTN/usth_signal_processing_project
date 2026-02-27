@@ -1,0 +1,74 @@
+\chapter*{Appendix}
+\addcontentsline{toc}{chapter}{Appendix}
+
+\section*{Software and Tools}
+
+All numerical computations were performed using Python 3.x with the following libraries:
+
+\subsection*{Core Libraries}
+\begin{itemize}
+    \item \textbf{NumPy}~\cite{numpy,numpy_docs}: Numerical operations and array manipulation
+    \item \textbf{SciPy}~\cite{scipy,scipy_docs}: Signal processing functions (fftconvolve)
+    \item \textbf{Matplotlib}~\cite{matplotlib}: Data visualization and plotting
+    \item \textbf{Qiskit}~\cite{qiskit,qiskit_docs,qiskit_textbook}: Quantum circuit simulation
+    \item \textbf{Qiskit Aer}~\cite{qiskit-aer}: High-performance quantum simulators
+\end{itemize}
+
+\subsection*{Development Environment}
+\begin{itemize}
+    \item \textbf{Jupyter Notebook}~\cite{jupyter_docs}: Interactive development environment
+    \item \textbf{Python}~\cite{python_docs}: Programming language (version 3.8+)
+\end{itemize}
+
+\section*{Technical Resources}
+
+\subsection*{Documentation}
+\begin{itemize}
+    \item NumPy Documentation: \url{https://numpy.org/doc/}
+    \item SciPy Documentation: \url{https://docs.scipy.org/}
+    \item Qiskit Documentation: \url{https://qiskit.org/documentation/}
+    \item Qiskit Textbook: \url{https://qiskit.org/textbook/}
+\end{itemize}
+
+\subsection*{Community Resources}
+\begin{itemize}
+    \item Stack Overflow - Convolution~\cite{stackoverflow_convolution}: Understanding numpy.convolve vs scipy.fftconvolve
+    \item Stack Overflow - FFT~\cite{stackoverflow_fft}: Differences between FFT implementations
+    \item Stack Overflow - Qiskit~\cite{stackoverflow_qiskit}: Quantum Fourier Transform implementation
+    \item Qiskit GitHub~\cite{github_qiskit}: Source code and examples
+\end{itemize}
+
+\section*{Key Implementation Details}
+
+\subsection*{Convolution Method}
+For causal systems, we use \texttt{scipy.signal.fftconvolve} with \texttt{mode='full'} followed by cropping and $dt$ scaling. This approach ensures:
+\begin{itemize}
+    \item Causality: No signal before $t=0$
+    \item Correct amplitude: Discrete-to-continuous conversion
+    \item Efficiency: $O(N \log N)$ complexity via FFT
+\end{itemize}
+
+\subsection*{QFT Implementation}
+The Quantum Fourier Transform requires:
+\begin{itemize}
+    \item Circuit decomposition with \texttt{reps=6} (minimum 4)
+    \item Normalization by $\sqrt{N}$ to match FFT convention
+    \item \texttt{inverse=False} for forward transform
+    \item Statevector simulator for exact results
+\end{itemize}
+
+\section*{Code Repository}
+
+The complete Jupyter notebook and LaTeX source for this report are available in the project repository:
+
+\begin{itemize}
+    \item \texttt{USTH\_Signal\_Analysis\_Project\_FIXED.ipynb}: Main notebook with all implementations
+    \item \texttt{report/}: LaTeX source files for this report
+    \item \texttt{requirements.txt}: Python dependencies
+    \item \texttt{extract\_notebook\_outputs.py}: Script to extract outputs and figures
+\end{itemize}
+
+\subsection*{GitHub Repository}
+
+\url{https://github.com/TatcataiTTN/usth_signal_processing_project.git}
+

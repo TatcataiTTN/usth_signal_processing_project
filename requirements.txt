@@ -1,0 +1,8 @@
+numpy>=1.21.0
+scipy>=1.7.0
+matplotlib>=3.4.0
+
+# Optional: For quantum computing comparison (bonus section)
+qiskit>=0.45.0
+qiskit-aer>=0.13.0
+

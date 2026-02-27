@@ -1,0 +1,212 @@
+\textbf{Output:}
+\begin{verbatim}
+Number of slits: 2
+Total transmission: 41 samples
+Slit width: 10.0 umm
+Slit separation: 50.0 umm
+\end{verbatim}
+
+\textbf{Explanation:}
+
+This cell implements the transmission function $T(x)$ which describes which parts of the incident wave pass through the grating.
+
+\textbf{Mathematical Definition:}
+
+For $N$ slits, the transmission function is:
+\begin{equation}
+T(x) = \sum_{n=0}^{N-1} \text{rect}\left(\frac{x - x_n}{a}\right)
+\end{equation}
+
+where $x_n = (n - (N-1)/2) \cdot h$ is the center of the $n$-th slit.
+
+\textbf{Implementation Details:}
+\begin{itemize}
+    \item Slits are centered symmetrically around $x = 0$
+    \item Each slit has width $a$ (rectangular aperture)
+    \item Slits are separated by distance $h$ (center-to-center)
+    \item $T(x) = 1$ inside slits, $T(x) = 0$ outside
+\end{itemize}
+
+\textbf{Output Figure:}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/notebook/cell_034_output_1.png}
+    \caption{Transmission Function for N=2 slits}
+    \label{fig:cell034}
+\end{figure}
+
+\section{Cell 2.3 - Classical FFT Calculation}
+
+\begin{lstlisting}
+def calculate_diffraction_fft(x, N, a, h):
+    """
+    Calculate diffraction pattern using FFT
+    
+    Parameters:
+    -----------
+    x : array
+        Spatial coordinate
+    N : int
+        Number of slits
+    a : float
+        Slit width
+    h : float
+        Slit separation
+    
+    Returns:
+    --------
+    I : array
+        Normalized intensity pattern
+    """
+    # Transmission function
+    T = transmission_function(x, N, a, h)
+    
+    # FFT (optimized: no need for double fftshift)
+    T_fft = fftshift(fft(T))
+    
+    # Intensity (normalized)
+    I = np.abs(T_fft)**2
+    I = I / np.max(I)
+    
+    return I
+
+# Calculate for N=2 slits
+N_test = 2
+I_fft = calculate_diffraction_fft(x, N_test, a, h)
+
+# Plot intensity pattern
+fig, ax = plt.subplots(figsize=(14, 6))
+ax.plot(X*1e3, I_fft, 'b-', linewidth=2)
+ax.set_xlabel('Screen position X (mm)', fontsize=12)
+ax.set_ylabel('Normalized Intensity', fontsize=12)
+ax.set_title(f'Diffraction Pattern: N={N_test} slits (FFT)', 
+             fontsize=14, fontweight='bold')
+ax.grid(True, alpha=0.3)
+ax.set_xlim([-1.5, 1.5])
+
+plt.tight_layout()
+plt.show()
+
+print(f"FFT calculation completed for N={N_test} slits")
+print(f"Peak intensity: {np.max(I_fft):.3f} (normalized)")
+print(f"Number of visible peaks: {len(np.where(I_fft > 0.1)[0])}")
+\end{lstlisting}
+
+\textbf{Explanation:}
+
+This cell implements the Fraunhofer diffraction calculation using the Fast Fourier Transform (FFT).
+
+\textbf{Theoretical Foundation:}
+
+In the Fraunhofer approximation, the intensity pattern is:
+\begin{equation}
+I(X) = \left|\mathcal{F}\{T(x)\}\right|^2
+\end{equation}
+
+where $\mathcal{F}$ is the Fourier transform and $X$ is the screen coordinate.
+
+\textbf{FFT Implementation:}
+
+\textbf{Step 1: Transmission Function}
+\begin{lstlisting}
+T = transmission_function(x, N, a, h)
+\end{lstlisting}
+Creates the aperture function with $N$ slits.
+
+\textbf{Step 2: Fourier Transform}
+\begin{lstlisting}
+T_fft = fftshift(fft(T))
+\end{lstlisting}
+\begin{itemize}
+    \item \texttt{fft(T)}: Computes discrete Fourier transform
+    \item \texttt{fftshift()}: Shifts zero-frequency to center
+    \item \textbf{Optimization}: No need for \texttt{fftshift(T)} before FFT since $x$ is already centered
+\end{itemize}
+
+\textbf{Step 3: Intensity Calculation}
+\begin{lstlisting}
+I = np.abs(T_fft)**2
+I = I / np.max(I)
+\end{lstlisting}
+\begin{itemize}
+    \item $I = |T_{\text{fft}}|^2$: Intensity is magnitude squared
+    \item Normalize to maximum = 1 for comparison
+\end{itemize}
+
+\textbf{Key Insight - FFT Optimization:}
+
+\textbf{BEFORE (Redundant):}
+\begin{lstlisting}
+T_fft = fftshift(fft(fftshift(T)))  # Unnecessary double shift
+\end{lstlisting}
+
+\textbf{AFTER (Optimized):}
+\begin{lstlisting}
+T_fft = fftshift(fft(T))  # x already centered
+\end{lstlisting}
+
+Since our spatial coordinate $x$ is already centered around zero, we don't need to shift $T$ before FFT. This saves computation and avoids potential numerical errors.
+
+\section{Cell 2.4 - Diffraction Pattern for N=2 Slits}
+
+\begin{lstlisting}
+# Calculate diffraction for N=2 slits
+N = 2
+T = transmission_function(x, N, a, h)
+I = calculate_diffraction_fft(x, N, a, h)
+
+# Theoretical minima positions
+# Single-slit minima: X_m = m * lambda * F / a
+m_values = np.arange(-5, 6)
+X_single = m_values * wavelength * F / a
+
+# Multi-slit minima: X_k = k * lambda * F / (N*h)
+k_values = np.arange(-10, 11)
+k_values = k_values[k_values % N != 0]  # Exclude multiples of N
+X_multi = k_values * wavelength * F / (N * h)
+
+# Create comprehensive plot
+fig, axes = plt.subplots(3, 1, figsize=(16, 14))
+
+# Subplot 1: Transmission function
+axes[0].plot(x*1e6, T, 'b-', linewidth=2)
+axes[0].set_xlabel('Position x (umm)')
+axes[0].set_ylabel('Transmission T(x)')
+axes[0].set_title(f'Transmission Function: N={N} slits')
+axes[0].grid(True, alpha=0.3)
+
+# Subplot 2: Diffraction pattern (full view)
+axes[1].plot(X*1e3, I, 'r-', linewidth=2)
+axes[1].set_xlabel('Screen position X (mm)')
+axes[1].set_ylabel('Normalized Intensity')
+axes[1].set_title(f'Diffraction Pattern: N={N} slits')
+axes[1].grid(True, alpha=0.3)
+
+# Mark theoretical minima
+for x_min in X_single:
+    if abs(x_min) < 1.5e-3:
+        axes[1].axvline(x_min*1e3, color='g', 
+                       linestyle='--', alpha=0.5, label='Single-slit')
+for x_min in X_multi:
+    if abs(x_min) < 1.5e-3:
+        axes[1].axvline(x_min*1e3, color='orange', 
+                       linestyle=':', alpha=0.5, label='Multi-slit')
+
+# Subplot 3: Zoomed view
+zoom_range = 0.3e-3  # +/- 0.3 mm
+zoom_mask = np.abs(X) < zoom_range
+axes[2].plot(X[zoom_mask]*1e3, I[zoom_mask], 'r-', linewidth=2)
+axes[2].set_xlabel('Screen position X (mm)')
+axes[2].set_ylabel('Normalized Intensity')
+axes[2].set_title(f'Zoomed View: N={N} slits')
+axes[2].grid(True, alpha=0.3)
+
+plt.tight_layout()
+plt.show()
+
+print(f"\\nN = {N} slits:")
+print(f"First single-slit minimum: X = +/-{X_single[1]*1e3:.3f} mm")
+print(f"First multi-slit minimum: X = +/-{X_multi[0]*1e3:.3f} mm")
+\end{lstlisting}
+

@@ -1,0 +1,163 @@
+\documentclass[a4paper,12pt,final]{report}
+
+% ============================================================================
+% PACKAGES
+% ============================================================================
+
+% Page layout
+\usepackage[top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm]{geometry}
+
+% Encoding and fonts
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+% Math and symbols
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+
+% Graphics and colors
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+
+% Code listings
+\usepackage{listings}
+\usepackage{xcolor}
+
+% Tables
+\usepackage{booktabs}
+\usepackage{multirow}
+
+% Formatting
+\usepackage{caption}
+\usepackage{float}
+\usepackage{enumitem}
+
+% Bibliography and references
+\usepackage{hyperref}
+
+% Headers and footers
+\usepackage{fancyhdr}
+
+% ============================================================================
+% CODE LISTING SETUP
+% ============================================================================
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{pythonstyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2,
+    language=Python
+}
+
+\lstset{style=pythonstyle}
+
+% ============================================================================
+% DOCUMENT INFO
+% ============================================================================
+
+\title{Signal Analysis - Numerical Project Report}
+\author{Truong Tuan Nghia\\Student ID: 2540017}
+\date{Hanoi, 2026}
+
+% ============================================================================
+% DOCUMENT
+% ============================================================================
+
+\begin{document}
+
+% Title page
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    
+    {\LARGE\textbf{UNIVERSITY OF SCIENCE AND TECHNOLOGY OF HANOI}}\\[0.5cm]
+    {\large DEPARTMENT OF SPACE AND EARTH SCIENCES}\\[2cm]
+    
+    \rule{\linewidth}{0.5mm}\\[0.4cm]
+    {\huge\bfseries NUMERICAL PROJECT REPORT}\\[0.2cm]
+    {\Large Signal Analysis}\\[0.2cm]
+    \rule{\linewidth}{0.5mm}\\[2cm]
+    
+    {\large\textbf{Lecturer:} Prof. Guillaume Patachon}\\[1cm]
+    
+    {\large\textbf{Student:} Truong Tuan Nghia}\\
+    {\large\textbf{Student ID:} 2540017}\\[3cm]
+    
+    \vfill
+    
+    {\large Hanoi, 2026}
+\end{titlepage}
+
+% Table of contents
+\tableofcontents
+\newpage
+
+% ============================================================================
+% INTRODUCTION
+% ============================================================================
+
+\chapter{Introduction}
+
+This report presents the implementation and results of two numerical exercises in signal analysis:
+
+\begin{enumerate}
+    \item \textbf{Detector Observation}: Numerical convolution of a Gaussian signal with an exponential impulse response
+    \item \textbf{Diffraction by a Grating}: Calculation of diffraction patterns using the Discrete Fourier Transform (DFT)
+\end{enumerate}
+
+Each exercise includes the code implementation, results visualization, and detailed explanations of the physical principles and numerical methods employed.
+
+% ============================================================================
+% EXERCISE 1: DETECTOR OBSERVATION
+% ============================================================================
+
+\chapter{Exercise 1: Detector Observation}
+
+\section{Problem Statement}
+
+A detector observes a source emitting a time-varying Gaussian signal:
+\begin{equation}
+    f(t) = A \exp\left(-\frac{(t-t_0)^2}{2\sigma^2}\right)
+\end{equation}
+
+The detector impulse response is a decaying exponential:
+\begin{equation}
+    h(t) = \begin{cases}
+        \exp(-t/\tau) & \text{for } t > 0 \\
+        0 & \text{for } t \leq 0
+    \end{cases}
+\end{equation}
+
+\textbf{Parameters:}
+\begin{itemize}
+    \item $\sigma = 1$ ms (signal width)
+    \item $\tau = 0.5$ ms (detector time constant)
+    \item $\Delta t = 0.1$ ms (sampling period)
+    \item Duration = 10 s
+    \item $t_0 = 5$ s (signal center)
+    \item $A = 1$ (amplitude)
+\end{itemize}
+
+\textbf{Task:} Calculate numerically the observed signal $y(t) = (f * h)(t)$ and plot it.
+
+

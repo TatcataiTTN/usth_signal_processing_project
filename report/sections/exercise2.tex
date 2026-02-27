@@ -1,0 +1,240 @@
+\chapter{Exercise 2: Diffraction by a Grating}
+
+\section{Task 2.1: Transmission Function}
+
+\subsection{Problem Statement}
+
+Sample the grating transmission function in the $x$ direction with appropriate resolution $\Delta x$ for $N = 2, 10, 100$ slits.
+
+\textbf{Parameters:}
+\begin{itemize}
+    \item $a = 10$ $\mu$m (slit width)
+    \item $h = 50$ $\mu$m (grating period)
+    \item $\lambda = 632$ nm (wavelength)
+    \item $F = 2$ m (focal length)
+    \item $\Delta x = 0.5$ $\mu$m (spatial resolution)
+\end{itemize}
+
+\subsection{Code Implementation}
+
+\begin{lstlisting}
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Parameters
+a = 10e-6      # slit width (m)
+h = 50e-6      # grating period (m)
+lambda0 = 632e-9  # wavelength (m)
+F = 2.0        # focal length (m)
+dx = 0.5e-6    # spatial resolution (m)
+
+# Rectangular function
+def rect(x, width):
+    return np.where(np.abs(x) <= width/2, 1.0, 0.0)
+
+# Values of N
+N_values = [2, 10, 100]
+plt.figure(figsize=(12, 8))
+
+for i, N in enumerate(N_values):
+    # Spatial domain
+    L = N * h
+    x = np.arange(-L/2, L/2, dx)
+    
+    # Transmission function
+    T = np.zeros_like(x)
+    
+    # Positions of slit centers
+    n_indices = np.arange(N) - (N - 1)/2
+    x_n = n_indices * h
+    
+    # Build grating transmission
+    for xn in x_n:
+        T += rect(x - xn, a)
+    
+    # Plot
+    plt.subplot(len(N_values), 1, i+1)
+    plt.plot(x * 1e6, T, color='blue')
+    plt.xlabel('x (um)')
+    plt.ylabel('T(x)')
+    plt.title(f'Grating transmission function (N = {N})')
+    plt.ylim(-0.1, 1.2)
+    plt.grid()
+
+plt.tight_layout()
+plt.show()
+\end{lstlisting}
+
+\subsection{Explanation}
+
+I define a rectangular function and use it to describe each slit. A loop \texttt{for i, N in enumerate(N\_values)} iterates through the values $N$ (\texttt{N\_values = [2, 10, 100]}) to generate and plot gratings with varying numbers of slits.
+
+The transmission function $T(x)$ is constructed by summing rectangular functions centered at each slit position. For $N$ slits, the centers are positioned at $x_n = (n - (N-1)/2) \cdot h$ where $n = 0, 1, ..., N-1$.
+
+\section{Task 2.2: DFT Calculation}
+
+\subsection{Problem Statement}
+
+Calculate numerically the diffraction pattern using the DFT that we should observe at the focal plane of the lens.
+
+\subsection{Code Implementation}
+
+\begin{lstlisting}
+# Determine the total spatial extent for the largest N
+max_grating_width = N_values[-1] * a + (N_values[-1] - 1) * h
+X_max_range = 5 * max_grating_width
+x_spatial_global = np.arange(-X_max_range, X_max_range, dx)
+
+# Dictionary to store intensity patterns
+intensity_patterns = {}
+
+for N in N_values:
+    # Transmission function for current N
+    T = np.zeros_like(x_spatial_global)
+    
+    # Positions of slit centers
+    n_indices = np.arange(N) - (N - 1)/2
+    x_n = n_indices * h
+    
+    # Build grating transmission
+    for xn in x_n:
+        T += rect(x_spatial_global - xn, a)
+    
+    # DFT Calculation
+    dft_result = np.fft.fft(T)
+    dft_shifted = np.fft.fftshift(dft_result)
+    intensity = np.abs(dft_shifted)**2
+    
+    # Normalize
+    max_intensity = np.max(intensity)
+    if max_intensity > 0:
+        normalized_intensity = intensity / max_intensity
+    else:
+        normalized_intensity = intensity
+    
+    intensity_patterns[N] = normalized_intensity
+
+# Create spatial frequency array and convert to screen position
+nu_x = np.fft.fftfreq(len(x_spatial_global), d=dx)
+nu_x_shifted = np.fft.fftshift(nu_x)
+x_diffraction_screen = lambda0 * F * nu_x_shifted
+
+# Plot
+plot_max_X_limit = 0.15
+plt.figure(figsize=(15, 10))
+
+for i, N in enumerate(N_values):
+    ax = plt.subplot(len(N_values), 1, i + 1)
+    ax.plot(x_diffraction_screen, intensity_patterns[N], 
+            label=f'Computed Intensity (N={N})', color='blue')
+    ax.set_title(f'Diffraction Pattern for N = {N} Slits')
+    ax.set_xlabel('Screen Position X (m)')
+    ax.set_ylabel('Normalized Intensity')
+    ax.legend()
+    ax.set_xlim(-plot_max_X_limit, plot_max_X_limit)
+    ax.set_ylim(-0.05, 1.05)
+    ax.grid(True)
+
+plt.tight_layout()
+plt.show()
+\end{lstlisting}
+
+\subsection{Explanation}
+
+Task 2.2 reconstructs the grating's transmission function $T(x)$ over a larger spatial range to ensure accurate Fourier transform calculations. I use the Discrete Fourier Transform (DFT) via the \texttt{np.fft.fft} function to calculate the amplitude field of the diffracted light. The amplitude field is then converted into light intensity on the observation screen using $I = |A|^2$.
+
+The relationship between spatial frequency $\nu_x$ and screen position $X$ is given by:
+\begin{equation}
+X = \lambda F \nu_x
+\end{equation}
+
+At $N=10$, the main peak is narrower, and clear diffraction patterns begin to appear. At $N = 100$, the diffraction peaks are very sharp, almost like an ideal grating.
+
+\section{Task 2.3: Verification with Theory}
+
+\subsection{Problem Statement}
+
+Plot the computed diffraction intensity function with respect to the position on the screen $X$. Verify that the zeros of the intensity are the locations predicted by the theory.
+
+\subsection{Code Implementation}
+
+\begin{lstlisting}
+# Helper functions for minima
+def calculate_single_slit_minima(a, lambda_val, F, max_X):
+    """Calculates theoretical minima for single-slit diffraction."""
+    m_max_abs = int(max_X * a / (lambda_val * F))
+    m_values = np.arange(-m_max_abs, m_max_abs + 1)
+    m_values = m_values[m_values != 0]
+    X_minima = m_values * lambda_val * F / a
+    X_minima = X_minima[(X_minima >= -max_X) & (X_minima <= max_X)]
+    return X_minima
+
+def calculate_multi_slit_minima(h, N, lambda_val, F, max_X):
+    """Calculates theoretical minima for multi-slit interference."""
+    k_max_abs = int(max_X * N * h / (lambda_val * F))
+    k_values = np.arange(-k_max_abs, k_max_abs + 1)
+    k_values = k_values[k_values % N != 0]
+    X_minima = k_values * lambda_val * F / (N * h)
+    X_minima = X_minima[(X_minima >= -max_X) & (X_minima <= max_X)]
+    return X_minima
+
+# Plot with theoretical minima
+plot_max_X_limit = 0.15
+plt.figure(figsize=(15, 16))
+
+for i, N in enumerate(N_values):
+    ax = plt.subplot(len(N_values), 1, i + 1)
+
+    # Plot normalized intensity
+    ax.plot(x_diffraction_screen, intensity_patterns[N],
+            label=f'Computed Intensity (N={N})', color='blue')
+
+    # Calculate and plot single-slit minima
+    X_single_slit_minima = calculate_single_slit_minima(
+        a, lambda0, F, plot_max_X_limit)
+    for x_min in X_single_slit_minima:
+        ax.axvline(x=x_min, color='green', linestyle='--',
+                   linewidth=0.8,
+                   label='Single-slit Minima' if x_min == X_single_slit_minima[0] else "")
+
+    # Calculate and plot multi-slit interference minima
+    X_multi_slit_minima = calculate_multi_slit_minima(
+        h, N, lambda0, F, plot_max_X_limit)
+    for x_min in X_multi_slit_minima:
+        ax.axvline(x=x_min, color='red', linestyle=':',
+                   linewidth=0.8,
+                   label='Multi-slit Minima' if x_min == X_multi_slit_minima[0] else "")
+
+    ax.set_title(f'Diffraction Pattern for N = {N} Slits')
+    ax.set_xlabel('Screen Position X (m)')
+    ax.set_ylabel('Normalized Intensity')
+    ax.legend()
+    ax.set_xlim(-plot_max_X_limit, plot_max_X_limit)
+    ax.set_ylim(-0.05, 1.05)
+    ax.grid(True)
+
+plt.tight_layout()
+plt.show()
+\end{lstlisting}
+
+\subsection{Explanation}
+
+Task 2.3 builds upon Task 2.2 by adding the calculation and display of the theoretical minimum positions of both single-slit and multi-slit diffraction on the calculated diffraction intensity plots.
+
+\textbf{Single-slit minima} (green dashed lines) occur at positions:
+\begin{equation}
+X_m = \frac{m \lambda F}{a}, \quad m = \pm 1, \pm 2, ...
+\end{equation}
+
+\textbf{Multi-slit interference minima} (red dotted lines) occur at positions:
+\begin{equation}
+X_k = \frac{k \lambda F}{Nh}, \quad k = \pm 1, \pm 2, ... \text{ (excluding multiples of } N\text{)}
+\end{equation}
+
+In the graphs, we can see that:
+
+\begin{itemize}
+    \item \textbf{Green lines (Single-slit Minima)}: These lines coincide with low-intensity (or zero) points of the diffraction envelope for all values of $N$. This confirms that the overall shape of the diffraction pattern is still controlled by diffraction from a single slit (with width $a$).
+
+    \item \textbf{Red lines (Multi-slit Minima)}: These lines coincide with near-zero intensity points (minima) in the regions between the main maxima of the diffraction pattern. As $N$ increases, the main maxima become sharper and the minima between them become clearer and deeper, as predicted by theory.
+\end{itemize}
